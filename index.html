@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMRS हिंदी प्रश्नोत्तरी</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Nirmala UI', 'Mangal', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            direction: ltr;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .quiz-container {
+            padding: 25px;
+        }
+
+        .question-section {
+            margin-bottom: 25px;
+        }
+
+        .question-number {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            text-align: justify;
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .timer {
+            font-size: 18px;
+            font-weight: 700;
+            color: #e63946;
+            margin-left: 10px;
+        }
+
+        .options-container {
+            margin-bottom: 25px;
+        }
+
+        .option {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background-color: #d0ebff;
+            border-color: #339af0;
+        }
+
+        .option.correct {
+            background-color: #d3f9d8;
+            border-color: #2b8a3e;
+        }
+
+        .option.incorrect {
+            background-color: #ffe3e3;
+            border-color: #c92a2a;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .feedback.correct {
+            background-color: #d3f9d8;
+            border: 1px solid #2b8a3e;
+            color: #2b8a3e;
+        }
+
+        .feedback.incorrect {
+            background-color: #ffe3e3;
+            border: 1px solid #c92a2a;
+            color: #c92a2a;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-prev {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-next {
+            background-color: #1e3c72;
+            color: white;
+        }
+
+        .btn-submit {
+            background-color: #2b8a3e;
+            color: white;
+            width: 100%;
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .results-section {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .results-section h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: 700;
+            color: #1e3c72;
+            margin: 20px 0;
+        }
+
+        .performance-message {
+            font-size: 18px;
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .excellent {
+            background-color: #d3f9d8;
+            color: #2b8a3e;
+        }
+
+        .good {
+            background-color: #fff3bf;
+            color: #e67700;
+        }
+
+        .average {
+            background-color: #ffe8cc;
+            color: #d9480f;
+        }
+
+        .poor {
+            background-color: #ffe3e3;
+            color: #c92a2a;
+        }
+
+        .btn-restart {
+            background-color: #1e3c72;
+            color: white;
+            padding: 12px 30px;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .quiz-container {
+                padding: 15px;
+            }
+            
+            .question-text {
+                font-size: 16px;
+            }
+            
+            .btn {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>EMRS हिंदी प्रश्नोत्तरी</h1>
+            <p>हिंदी भाषा ज्ञान का परीक्षण करें</p>
+        </div>
+        
+        <div class="quiz-container" id="quiz-section">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar"></div>
+                </div>
+                <div class="progress-text" id="progress-text">प्रश्न 1 of 10</div>
+            </div>
+            
+            <div class="timer-container">
+                <span>शेष समय:</span>
+                <div class="timer" id="timer">60s</div>
+            </div>
+            
+            <div class="question-section">
+                <div class="question-number" id="question-number">प्रश्न 1</div>
+                <div class="question-text" id="question-text"></div>
+            </div>
+            
+            <div class="options-container" id="options-container">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            
+            <div class="feedback" id="feedback">
+                <!-- Feedback will be displayed here -->
+            </div>
+            
+            <div class="navigation">
+                <button class="btn btn-prev" id="prev-btn" disabled>पिछला</button>
+                <button class="btn btn-next" id="next-btn">अगला</button>
+            </div>
+            
+            <button class="btn btn-submit" id="submit-btn" style="display: none;">प्रश्नोत्तरी समाप्त करें</button>
+        </div>
+        
+        <div class="results-section" id="results-section">
+            <h2>प्रश्नोत्तरी पूर्ण हुई!</h2>
+            <div class="score" id="score">0/10</div>
+            <div class="performance-message" id="performance-message"></div>
+            <button class="btn btn-restart" id="restart-btn">फिर से प्रारंभ करें</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions data
+        const quizData = [
+            {
+                id: 1,
+                question: "लोग किस पर उपदेश नहीं देते?",
+                options: [
+                    "धर्मपरायणता",
+                    "ईमानदारी", 
+                    "कर्तव्यनिष्ठा",
+                    "सदाचार"
+                ],
+                correctAnswer: 0,
+                explanation: "गद्यांश के अनुसार, लोग सदाचार, ईमानदारी और कर्तव्यनिष्ठा पर उपदेश देते हैं, लेकिन धर्मपरायणता का उल्लेख नहीं है।"
+            },
+            {
+                id: 2,
+                question: "निम्नलिखित में क्या करना आसान नहीं है?",
+                options: [
+                    "उपदेश देना",
+                    "उपदेश पर अमल न करना", 
+                    "उपदेश न देना",
+                    "उपदेश पर अमल करना"
+                ],
+                correctAnswer: 3,
+                explanation: "गद्यांश के अनुसार, दूसरों को उपदेश देना बहुत सरल है, लेकिन उन उपदेशों को व्यवहार में लाना कठिन है।"
+            },
+            {
+                id: 3,
+                question: "बात का प्रभाव भाषण से अधिक कब पड़ता है?",
+                options: [
+                    "जब आपकी बात में सच्चाई हो",
+                    "जब आप उस पर अमल करके दिखाएँ", 
+                    "जब आप किसी अन्य की बात करें",
+                    "जब उपदेश प्रभावी हो"
+                ],
+                correctAnswer: 1,
+                explanation: "गद्यांश के अनुसार, जब उपदेशकर्ता जो कुछ कहे, उस पर अमल करके दिखाए तब उसकी बात का प्रभाव भाषण से कहीं अधिक पड़ेगा।"
+            },
+            {
+                id: 4,
+                question: "विलोम शब्द के आधार पर असंगत शब्द युग्म है:",
+                options: [
+                    "तीव्र - मंद",
+                    "दुर्लभ - सुलभ", 
+                    "उन्नति - अवनति",
+                    "निंदा - प्रार्थना"
+                ],
+                correctAnswer: 3,
+                explanation: "निंदा का विलोम शब्द प्रार्थना नहीं बल्कि प्रशंसा है। प्रार्थना का विलोम शब्द निंदा नहीं है।"
+            },
+            {
+                id: 5,
+                question: "निम्नलिखित में तत्पुरुष समास नहीं है:",
+                options: [
+                    "स्वर्गप्राप्त",
+                    "जलपिपासु", 
+                    "मदांध",
+                    "नराधम"
+                ],
+                correctAnswer: 2,
+                explanation: "'मदांध' बहुव्रीहि समास है, जबकि अन्य सभी तत्पुरुष समास के उदाहरण हैं।"
+            },
+            {
+                id: 6,
+                question: "निम्नलिखित में जातिवाचक संज्ञा शब्द है:",
+                options: [
+                    "काशी",
+                    "नदी", 
+                    "गंगा",
+                    "राम"
+                ],
+                correctAnswer: 1,
+                explanation: "'नदी' जातिवाचक संज्ञा है क्योंकि यह नदी की पूरी जाति का बोध कराती है। अन्य व्यक्तिवाचक संज्ञाएँ हैं।"
+            },
+            {
+                id: 7,
+                question: "निम्नलिखित में अशुद्ध शब्द है:",
+                options: [
+                    "हिन्दुस्तान",
+                    "दुष्कर", 
+                    "सीधा-साधा",
+                    "धोखा"
+                ],
+                correctAnswer: 0,
+                explanation: "'हिन्दुस्तान' की सही वर्तनी 'हिंदुस्तान' है। 'हिन्दुस्तान' में 'ि' के स्थान पर 'िं' होना चाहिए।"
+            },
+            {
+                id: 8,
+                question: "'सोने में सुहागा' मुहावरे का सटीक अर्थ है:",
+                options: [
+                    "लाभ का दो गुना हो जाना",
+                    "सोने में सुहाग मिलाना", 
+                    "किसी को अत्यधिक लाभ पहुँचाना",
+                    "अच्छी चीज का और अच्छा हो जाना"
+                ],
+                correctAnswer: 3,
+                explanation: "'सोने में सुहागा' मुहावरे का अर्थ है - अच्छी चीज का और अधिक अच्छा हो जाना।"
+            },
+            {
+                id: 9,
+                question: "'इन्द्र' शब्द का पर्यायवाची शब्द नहीं है:",
+                options: [
+                    "मनोज",
+                    "पुरंदर", 
+                    "सुरपति",
+                    "सुरेन्द्र"
+                ],
+                correctAnswer: 0,
+                explanation: "'मनोज' कामदेव का पर्यायवाची शब्द है, इंद्र का नहीं। पुरंदर, सुरपति और सुरेन्द्र इंद्र के पर्यायवाची शब्द हैं।"
+            },
+            {
+                id: 10,
+                question: "निम्नलिखित में स्वर संधि वाला शब्द नहीं है:",
+                options: [
+                    "कुशासन",
+                    "वार्तालाप", 
+                    "तल्लीन",
+                    "परमार्थ"
+                ],
+                correctAnswer: 0,
+                explanation: "'कुशासन' में व्यंजन संधि है (कु+आशन), जबकि अन्य सभी शब्दों में स्वर संधि है।"
+            }
+        ];
+
+        // DOM Elements
+        const quizSection = document.getElementById('quiz-section');
+        const resultsSection = document.getElementById('results-section');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const timer = document.getElementById('timer');
+        const scoreElement = document.getElementById('score');
+        const performanceMessage = document.getElementById('performance-message');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Quiz state variables
+        let currentQuestion = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let score = 0;
+        let timerInterval;
+        let timeLeft = 60;
+
+        // Initialize the quiz
+        function initQuiz() {
+            showQuestion();
+            startTimer();
+        }
+
+        // Display current question
+        function showQuestion() {
+            const question = quizData[currentQuestion];
+            
+            // Update question number and text
+            questionNumber.textContent = `प्रश्न ${currentQuestion + 1}`;
+            questionText.textContent = question.question;
+            
+            // Update progress
+            const progressPercentage = ((currentQuestion + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `प्रश्न ${currentQuestion + 1} of ${quizData.length}`;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            
+            // Create and append options
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = `${String.fromCharCode(65 + index)}) ${option}`;
+                
+                // Check if this option was previously selected
+                if (userAnswers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                    
+                    // If answer was already submitted, show correct/incorrect status
+                    if (userAnswers[currentQuestion] !== null) {
+                        const isCorrect = userAnswers[currentQuestion] === question.correctAnswer;
+                        if (isCorrect) {
+                            optionElement.classList.add('correct');
+                        } else {
+                            optionElement.classList.add('incorrect');
+                            // Also show the correct answer
+                            const correctOption = optionsContainer.children[question.correctAnswer];
+                            correctOption.classList.add('correct');
+                        }
+                    }
+                }
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Clear feedback
+            feedback.style.display = 'none';
+            feedback.className = 'feedback';
+            
+            // Update navigation buttons
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === quizData.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+            
+            // Reset and start timer
+            resetTimer();
+            startTimer();
+        }
+
+        // Select an option
+        function selectOption(optionIndex) {
+            // Remove selected class from all options
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            
+            // Add selected class to clicked option
+            options[optionIndex].classList.add('selected');
+            
+            // Store user's answer
+            userAnswers[currentQuestion] = optionIndex;
+            
+            // Check if answer is correct
+            const isCorrect = optionIndex === quizData[currentQuestion].correctAnswer;
+            
+            // Apply visual feedback
+            if (isCorrect) {
+                options[optionIndex].classList.add('correct');
+            } else {
+                options[optionIndex].classList.add('incorrect');
+                // Show correct answer
+                options[quizData[currentQuestion].correctAnswer].classList.add('correct');
+            }
+            
+            // Show feedback
+            feedback.textContent = isCorrect 
+                ? `सही! ${quizData[currentQuestion].explanation}`
+                : `गलत। ${quizData[currentQuestion].explanation}`;
+                
+            feedback.className = isCorrect ? 'feedback correct' : 'feedback incorrect';
+            feedback.style.display = 'block';
+            
+            // Disable further selection
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Stop timer
+            clearInterval(timerInterval);
+        }
+
+        // Timer functions
+        function startTimer() {
+            timeLeft = 60;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    // Auto move to next question if time runs out
+                    if (currentQuestion < quizData.length - 1) {
+                        nextQuestion();
+                    } else {
+                        submitQuiz();
+                    }
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 60;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            timer.textContent = `${timeLeft}से`;
+            
+            // Change color when time is running low
+            if (timeLeft <= 10) {
+                timer.style.color = '#e63946';
+            } else {
+                timer.style.color = '#495057';
+            }
+        }
+
+        // Navigation functions
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        // Submit quiz and show results
+        function submitQuiz() {
+            clearInterval(timerInterval);
+            
+            // Calculate score
+            score = 0;
+            quizData.forEach((question, index) => {
+                if (userAnswers[index] === question.correctAnswer) {
+                    score++;
+                }
+            });
+            
+            // Display results
+            scoreElement.textContent = `${score}/${quizData.length}`;
+            
+            // Performance message
+            const percentage = (score / quizData.length) * 100;
+            let message = '';
+            let performanceClass = '';
+            
+            if (percentage >= 90) {
+                message = 'उत्कृष्ट! आपका हिंदी ज्ञान बहुत अच्छा है।';
+                performanceClass = 'excellent';
+            } else if (percentage >= 70) {
+                message = 'बहुत अच्छा! आपका हिंदी ज्ञान अच्छा है।';
+                performanceClass = 'good';
+            } else if (percentage >= 50) {
+                message = 'अच्छा प्रयास! अपने हिंदी ज्ञान को और सुधारें।';
+                performanceClass = 'average';
+            } else {
+                message = 'आपको हिंदी ज्ञान पर और काम करने की आवश्यकता है। अभ्यास जारी रखें!';
+                performanceClass = 'poor';
+            }
+            
+            performanceMessage.textContent = message;
+            performanceMessage.className = `performance-message ${performanceClass}`;
+            
+            // Show results section, hide quiz section
+            quizSection.style.display = 'none';
+            resultsSection.style.display = 'block';
+        }
+
+        // Restart quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            score = 0;
+            
+            // Show quiz section, hide results section
+            quizSection.style.display = 'block';
+            resultsSection.style.display = 'none';
+            
+            // Reset and start quiz
+            showQuestion();
+        }
+
+        // Event listeners
+        prevBtn.addEventListener('click', prevQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+        submitBtn.addEventListener('click', submitQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Initialize the quiz when page loads
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
